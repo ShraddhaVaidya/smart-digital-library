@@ -1,0 +1,141 @@
+<head>
+    <title>Search</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>📚 Library</h2>
+        <ul class="menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/recommendations">Recommendations</a></li>
+            <li><a href="/my_library">My Library</a></li>
+            <li><a href="/search">Search</a></li>
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <h1>Search Books</h1>
+
+        <input id="searchInput" placeholder="Search books">
+        <button class="add-book-btn" onclick="searchBooks()">Search</button>
+
+        <div id="results" class="book-grid"></div>
+
+    </div>
+
+</div>
+
+<script>
+// async function searchBooks(){
+//     const q = document.getElementById("searchBox").value;
+
+//     const res = await fetch(`/api/search_books?q=${q}`);
+//     const books = await res.json();
+
+//     let html = "";
+
+//     books.forEach(b=>{
+//         html += `
+//         <div class="book-card">
+//             <img src="${b.thumbnail || ''}" width="80">
+//             <h4>${b.title}</h4>
+//             <p>${b.author}</p>
+
+//             <div class="card-buttons">
+//                 <button class="edit-btn" onclick='saveBook(${JSON.stringify(b)})'>Save</button>
+//             </div>
+
+//             <a href="${b.preview}" target="_blank">Preview</a>
+//         </div>`;
+//     });
+
+//     document.getElementById("results").innerHTML = html;
+// }
+
+async function searchBooks() {
+
+    const q = document.getElementById("searchInput").value.trim();
+    const resultsDiv = document.getElementById("results");
+
+    if (!q) {
+        resultsDiv.innerHTML = "<p>Please enter a search term.</p>";
+        return;
+    }
+
+    resultsDiv.innerHTML = "Searching...";
+
+    try {
+
+        const res = await fetch(`/api/search_books?q=${encodeURIComponent(q)}`, {
+            credentials: "include"
+        });
+
+        const books = await res.json();
+
+        console.log("API Response:", books);
+
+        // If backend returns error
+        if (!Array.isArray(books)) {
+            resultsDiv.innerHTML = "<p>Something went wrong. Please try again.</p>";
+            return;
+        }
+
+        if (books.length === 0) {
+            resultsDiv.innerHTML = "<p>No books found.</p>";
+            return;
+        }
+
+        let html = "";
+
+        books.forEach(b => {
+            html += `
+                <div class="book-card">
+                    <img src="${b.thumbnail || ''}" width="80">
+                    <h4>${b.title || 'No Title'}</h4>
+                    <p>${b.author || 'Unknown Author'}</p>
+
+                    <div class="card-buttons">
+                        <button class="edit-btn" onclick='saveBook(${JSON.stringify(b)})'>
+                            Save
+                        </button>
+                    </div>
+
+                    ${b.preview ? `<a href="${b.preview}" target="_blank" class = "preview-btn">Preview</a>` : ""}
+         
+                </div>
+            `;
+        });
+
+        resultsDiv.innerHTML = html;
+
+    } catch (error) {
+        console.error("Search Error:", error);
+        resultsDiv.innerHTML = "<p>Failed to fetch books.</p>";
+    }
+}
+
+async function saveBook(book){
+    const res = await fetch("/api/save_book",{
+        method:"POST",
+        credentials:"include",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(book)
+    });
+
+    const data = await res.json();
+    console.log(data);
+
+    alert("Saved to Library!");
+}
+</script>
+
+</body>

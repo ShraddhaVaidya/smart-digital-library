@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>📚 Library</h2>
+
+        <ul class="menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/recommendations">Recommendations</a></li>
+            <li><a href="/my_library">My Library</a></li>
+            <li><a href="/search">Search</a></li>
+            <li><a href="/logout">Logout</a></li>
+
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <h1>Welcome, {{ session['username'] }} 👋</h1>
+
+        <div class="top-bar">
+
+
+    <!-- <a href="/add_book" class="add-book-btn">+ Add Book</a> -->
+
+<script>
+async function loadTrendingBooks() {
+
+    const res = await fetch("/api/trending");
+    const books = await res.json();
+
+    let html = "";
+
+
+    books.forEach(b => {
+        html += `
+        <div class="book-card">
+            <h4>${b.title}</h4>
+            <p>${b.author}</p>
+            <p>${b.category}</p>
+            <p>🔥 ${b.saves} saves</p>
+
+            ${b.preview ? `<a class="preview-btn" href="${b.preview}" target="_blank">Preview</a>` : ""}
+        </div>
+        `;
+    });
+
+    document.getElementById("trendingBooks").innerHTML = html;
+}
+
+loadTrendingBooks();   // ⭐ THIS WAS MISSING
+</script>
+<!-- <h2>My Library</h2>
+<div id="books"></div>
+
+<script>
+async function loadBooks(){
+    const res = await fetch("/api/books");
+    const books = await res.json();
+
+    let html="";
+
+    books.forEach(b=>{
+        html += `
+        <div>
+            <h3>${b.title}</h3>
+            <p>${b.author}</p>
+            <p>Rating: ${b.rating || "Not rated"}</p>
+        </div>`;
+    });
+
+    document.getElementById("books").innerHTML = html;
+} -->
+
+
+
+
+
+<!-- loadBooks(); -->
+</script>
+</div>
+
+
+        <!-- Stats Section -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3 id="totalBooks">0</h3>
+                <p>Total Books</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="totalCategories">0</h3>
+                <p>Categories</p>
+            </div>
+        </div>
+        <input type="text" id="searchInput" placeholder="Search books...">
+            <h2>Trending Books</h2><br>
+        <div id="trendingBooks" class="book-grid"></div><br>
+
+        <h2>Books Catalogue</h2><br>
+        <div id="bookGrid" class="book-grid"></div>
+        
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

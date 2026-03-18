@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Library</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="dashboard-container">
+
+    <div class="sidebar">
+        <h2>📚 Library</h2>
+        <ul class="menu">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/recommendations">Recommendations</a></li>
+            <li><a href="/my_library">My Library</a></li>
+            <li><a href="/search">Search</a></li>
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h2>My Library</h2>
+        <div id="libraryGrid" class="book-grid"></div>
+    </div>
+
+</div>
+
+<script>
+fetch('/api/my_library')
+.then(res => res.json())
+.then(data => {
+
+    const grid = document.getElementById("libraryGrid");
+
+    if(data.length === 0){
+        grid.innerHTML = "<p>No books added yet</p>";
+        return;
+    }
+
+    data.forEach(book => {
+        const div = document.createElement("div");
+
+         div.classList.add("book-card");
+
+        div.innerHTML = `
+            <h4>${book.title}</h4>
+            <p>${book.author}</p>
+            <p>${book.category}</p>
+            <a href="${book.preview}" target="_blank" class = "preview-btn">Preview</a>
+            <button class="remove-btn" onclick="removeBook(${book.id})">Remove</button>
+            <hr>
+        `;
+
+        grid.appendChild(div);
+    });
+});
+</script>
+<script>
+function removeBook(bookId){
+    fetch(`/api/remove_from_library/${bookId}`,{
+        method:'DELETE'
+    })
+    .then(()=> location.reload());
+}
+</script>
+</body>
+
+</html>

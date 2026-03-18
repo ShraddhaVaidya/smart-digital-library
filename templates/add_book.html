@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Book</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-body">
+
+<div class="auth-container">
+
+    <div class="auth-card">
+        <h2>Add New Book 📚</h2>
+
+        <form id="addBookForm">
+
+            <input type="text" id="title" placeholder="Book Title" required>
+            <input type="text" id="author" placeholder="Author" required>
+            <input type="text" id="category" placeholder="Category" required>
+
+            <button class="auth-btn" type="submit">Add Book</button>
+
+        </form>
+
+        <br>
+        <a href="/dashboard">← Back to Dashboard</a>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("addBookForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const title = document.getElementById("title").value;
+    const author = document.getElementById("author").value;
+    const category = document.getElementById("category").value;
+
+    fetch('/api/add_book', {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            title: title,
+            author: author,
+            category: category
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert("Book Added Successfully!");
+        window.location.href = "/dashboard";
+    })
+    .catch(error => {
+        console.log("Error:", error);
+    });
+});
+</script>
+
+</body>
+</html>
